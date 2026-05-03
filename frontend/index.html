@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Detect fruit ripeness and shelf life instantly by uploading a photo" />
+    <meta name="theme-color" content="#1D9E75" />
+    <meta property="og:title" content="FruitScan — Ripeness Detector" />
+    <meta property="og:description" content="Detect fruit ripeness and shelf life instantly by uploading a photo" />
+    <meta property="og:type" content="website" />
+    <title>FruitScan — Ripeness Detector</title>
+    <link rel="preconnect" href="http://localhost:8000" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a href="#upload" class="skip-link">Skip to main content</a>
+
+    <nav class="navbar">
+      <a class="brand" href="index.html" aria-label="FruitScan home">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M19.5 3.5C13 3.8 7.8 6.7 5.2 11.2C3.4 14.3 3.7 18 6 20.3C8.3 16 12 12.8 16.8 10.7C12.8 13.8 10 17.1 8.4 21C12.2 21.6 15.8 19.7 17.7 16.2C19.8 12.3 20.1 7.6 19.5 3.5Z" fill="currentColor" />
+        </svg>
+        FruitScan
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#upload" class="btn btn-primary">Scan a fruit</a>
+      </div>
+      <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+
+    <main>
+      <section id="hero" class="hero">
+        <h1>Know if your fruit is fresh — instantly</h1>
+        <p class="hero-sub">Upload a photo. Get ripeness status and how many days it will last in your fridge, at room temperature, or in the freezer.</p>
+        <a href="#upload" class="btn btn-primary btn-large">Upload a fruit photo</a>
+        <div class="fruit-row" aria-hidden="true">
+          <span>🍎</span>
+          <span>🍌</span>
+          <span>🥭</span>
+          <span>🍊</span>
+          <span>🍓</span>
+        </div>
+      </section>
+
+      <section id="upload" class="upload-section">
+        <h2>Scan your fruit</h2>
+        <form id="upload-form" novalidate>
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Click or drag an image here">
+            <div class="drop-zone-inner">
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+                <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M26 36V17M18 25l8-8 8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <p class="drop-label">Drag and drop your fruit image here</p>
+              <p class="drop-sub">or</p>
+              <label for="file-input" class="btn btn-secondary">Browse files</label>
+              <input type="file" id="file-input" name="file" accept="image/jpeg,image/png,image/webp" class="sr-only" aria-describedby="file-hint" />
+              <p id="file-hint" class="hint-text">JPG, PNG or WebP · Max 5MB</p>
+            </div>
+          </div>
+
+          <div id="preview-container" class="preview-container hidden">
+            <img id="preview-img" src="" alt="Selected fruit image preview" class="preview-img" />
+            <button type="button" id="remove-img" class="btn-icon" aria-label="Remove selected image">✕</button>
+          </div>
+
+          <fieldset class="conditions-fieldset">
+            <legend>Storage conditions</legend>
+            <div class="field-group">
+              <label for="temperature">Temperature (°C)</label>
+              <input type="number" id="temperature" name="temperature" min="-20" max="50" step="0.5" value="22" required aria-describedby="temp-hint" />
+              <p id="temp-hint" class="hint-text">Typical fridge: 4°C · Room: 22°C</p>
+            </div>
+            <div class="field-group">
+              <label for="humidity">Humidity (%)</label>
+              <input type="number" id="humidity" name="humidity" min="0" max="100" step="1" value="60" required aria-describedby="humidity-hint" />
+              <p id="humidity-hint" class="hint-text">Typical indoor humidity: 40–60%</p>
+            </div>
+            <div class="field-group">
+              <label for="storage-type">Storage type</label>
+              <select id="storage-type" name="storage_type" required>
+                <option value="">Select storage type</option>
+                <option value="fridge">Refrigerator</option>
+                <option value="room_temp" selected>Room temperature</option>
+                <option value="freezer">Freezer</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <div id="error-box" class="error-box hidden" role="alert" aria-live="assertive">
+            <span id="error-text"></span>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn-primary btn-large" disabled aria-describedby="submit-hint">
+            <span id="btn-label">Analyse fruit</span>
+            <span id="loading-spinner" class="spinner hidden" aria-hidden="true"></span>
+          </button>
+          <p id="submit-hint" class="hint-text">Select an image to enable analysis</p>
+        </form>
+      </section>
+
+      <section id="result" class="result-section hidden" aria-live="polite">
+        <h2>Analysis result</h2>
+        <div class="result-card">
+          <div class="result-header">
+            <h3 id="fruit-name" class="fruit-name"></h3>
+            <span id="status-badge" class="status-badge"></span>
+          </div>
+          <div class="confidence-row">
+            <span class="confidence-label">Confidence</span>
+            <div class="confidence-track">
+              <div id="confidence-bar" class="confidence-bar" style="width:0%"></div>
+            </div>
+            <span id="confidence-value" class="confidence-value"></span>
+          </div>
+          <div class="shelf-section">
+            <h4>Estimated shelf life</h4>
+            <div id="shelf-life-grid" class="shelf-grid"></div>
+          </div>
+          <div id="recommendation-box" class="recommendation-box"></div>
+          <p id="scan-time" class="scan-time"></p>
+          <div class="result-actions">
+            <button type="button" id="scan-again-btn" class="btn btn-secondary">Scan another fruit</button>
+            <a href="dashboard.html" class="btn btn-ghost">View history</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="how-it-works">
+        <h2>How it works</h2>
+        <ol class="steps-list" aria-label="How it works steps">
+          <li class="step">
+            <div class="step-number" aria-hidden="true">1</div>
+            <h3 class="step-title">Upload</h3>
+            <p class="step-desc">Take or upload a photo of any fruit</p>
+          </li>
+          <li class="step">
+            <div class="step-number" aria-hidden="true">2</div>
+            <h3 class="step-title">Analyse</h3>
+            <p class="step-desc">Our AI checks colour, texture and surface patterns</p>
+          </li>
+          <li class="step">
+            <div class="step-number" aria-hidden="true">3</div>
+            <h3 class="step-title">Results</h3>
+            <p class="step-desc">Get freshness status and exact shelf-life estimates</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="supported-fruits" class="supported-fruits">
+        <h2>Supported fruits</h2>
+        <p class="section-sub">Our model currently recognises these fruit types</p>
+        <div class="fruits-wrap" aria-label="Supported fruit list">
+          <span class="fruit-chip">Apple</span>
+          <span class="fruit-chip">Banana</span>
+          <span class="fruit-chip">Mango</span>
+          <span class="fruit-chip">Grape</span>
+          <span class="fruit-chip">Orange</span>
+          <span class="fruit-chip">Strawberry</span>
+          <span class="fruit-chip">Tomato</span>
+          <span class="fruit-chip">Watermelon</span>
+          <span class="fruit-chip">Pineapple</span>
+          <span class="fruit-chip">Pear</span>
+          <span class="fruit-chip">Peach</span>
+          <span class="fruit-chip">Kiwi</span>
+          <span class="fruit-chip chip-muted">More coming soon</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© 2024 FruitScan. Built with FastAPI + TensorFlow.</p>
+      <div class="footer-links">
+        <a href="#">GitHub</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      import initUpload from "./upload.js";
+      document.addEventListener("DOMContentLoaded", initUpload);
+    </script>
+    <script type="module" src="./result.js"></script>
+    <script>
+      document.querySelector(".nav-toggle").addEventListener("click", function() {
+        const expanded = this.getAttribute("aria-expanded") === "true";
+        this.setAttribute("aria-expanded", String(!expanded));
+        document.querySelector(".nav-links").classList.toggle("nav-open");
+      });
+    </script>
+  </body>
+</html>

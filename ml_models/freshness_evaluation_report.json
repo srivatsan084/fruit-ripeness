@@ -1,0 +1,51 @@
+{
+  "freshapples": {
+    "precision": 0.9728395061728395,
+    "recall": 0.9974683544303797,
+    "f1-score": 0.985,
+    "support": 395.0
+  },
+  "freshbanana": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 381.0
+  },
+  "freshoranges": {
+    "precision": 0.9895561357702349,
+    "recall": 0.9768041237113402,
+    "f1-score": 0.9831387808041504,
+    "support": 388.0
+  },
+  "rottenapples": {
+    "precision": 0.9949832775919732,
+    "recall": 0.9900166389351082,
+    "f1-score": 0.9924937447873228,
+    "support": 601.0
+  },
+  "rottenbanana": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 530.0
+  },
+  "rottenoranges": {
+    "precision": 0.9925187032418953,
+    "recall": 0.9875930521091811,
+    "f1-score": 0.9900497512437811,
+    "support": 403.0
+  },
+  "accuracy": 0.992216456634544,
+  "macro avg": {
+    "precision": 0.9916496037961572,
+    "recall": 0.9919803615310016,
+    "f1-score": 0.9917803794725423,
+    "support": 2698.0
+  },
+  "weighted avg": {
+    "precision": 0.9922866467221582,
+    "recall": 0.992216456634544,
+    "f1-score": 0.9922207699482711,
+    "support": 2698.0
+  }
+}

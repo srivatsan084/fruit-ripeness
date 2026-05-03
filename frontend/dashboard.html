@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — Fruit Ripeness</title>
+    <style>
+      :root {
+        --color-fresh: #1D9E75;
+        --color-early: #EF9F27;
+        --color-rotten: #E24B4A;
+        --color-bg: #f8f9fa;
+        --color-card: #ffffff;
+        --color-text: #2c2c2a;
+        --color-muted: #6b6b68;
+        --border-radius: 12px;
+        --shadow: 0 2px 8px rgba(0,0,0,0.08);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        background: #ffffff;
+        border-bottom: 1px solid #eee;
+      }
+
+      .logo { font-size: 20px; font-weight: 800; }
+      main {
+        display: grid;
+        gap: 24px;
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0 40px;
+      }
+
+      .button,
+      button,
+      select,
+      input {
+        border-radius: 8px;
+        border: 1px solid #deded8;
+        font: inherit;
+      }
+
+      .button,
+      button {
+        cursor: pointer;
+        background: #2c2c2a;
+        color: #ffffff;
+        padding: 10px 14px;
+        text-decoration: none;
+        font-weight: 700;
+      }
+
+      .button:hover,
+      button:hover { background: #44443f; }
+      button:focus,
+      select:focus,
+      input:focus,
+      a:focus {
+        outline: 3px solid rgba(29, 158, 117, 0.28);
+        outline-offset: 2px;
+      }
+
+      .danger { background: var(--color-rotten); border-color: var(--color-rotten); }
+      .danger:hover { background: #c83c3b; }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--color-card);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+        transition: transform 0.2s ease;
+      }
+
+      .card:hover { transform: translateY(-2px); }
+      .stat-card { border-left: 5px solid #7c3aed; }
+      .stat-card.fresh { border-left-color: var(--color-fresh); }
+      .stat-card.early { border-left-color: var(--color-early); }
+      .stat-card.rotten { border-left-color: var(--color-rotten); }
+      .stat-number { display: block; font-size: 34px; font-weight: 850; }
+      .stat-label { color: var(--color-muted); font-size: 14px; }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      h1, h2 { margin: 0; }
+      h2 { font-size: 18px; margin-bottom: 18px; }
+
+      .donut-wrap {
+        display: grid;
+        place-items: center;
+        gap: 18px;
+      }
+
+      .donut {
+        width: 220px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(var(--color-fresh) 0% 0%, var(--color-early) 0% 0%, var(--color-rotten) 0% 100%);
+        position: relative;
+      }
+
+      .donut::after {
+        content: "";
+        position: absolute;
+        inset: 44px;
+        border-radius: 50%;
+        background: var(--color-card);
+      }
+
+      .donut-center {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        font-weight: 800;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        color: var(--color-muted);
+      }
+
+      .legend span::before {
+        content: "";
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      .legend .fresh::before { background: var(--color-fresh); }
+      .legend .early::before { background: var(--color-early); }
+      .legend .rotten::before { background: var(--color-rotten); }
+
+      .fruit-row {
+        display: grid;
+        grid-template-columns: 90px 1fr 36px;
+        gap: 12px;
+        align-items: center;
+        margin: 12px 0;
+      }
+
+      .bar-track {
+        height: 12px;
+        background: #ececea;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        background: var(--color-fresh);
+        border-radius: 999px;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .filters input,
+      .filters select {
+        min-height: 40px;
+        padding: 8px 10px;
+        background: #ffffff;
+      }
+
+      .table-wrap { overflow-x: auto; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 840px;
+      }
+      th, td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #ececea;
+        text-align: left;
+      }
+      th { color: var(--color-muted); font-size: 13px; }
+      tbody tr:nth-child(even) { background: #fbfbfa; }
+
+      .badge {
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .badge-fresh { background-color: var(--color-fresh); }
+      .badge-early_rot { background-color: var(--color-early); }
+      .badge-rotten { background-color: var(--color-rotten); }
+
+      .conf-track {
+        width: 80px;
+        height: 8px;
+        background: #e5e5df;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .conf-bar { height: 100%; border-radius: 4px; }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--color-muted);
+      }
+      .empty-state a { color: var(--color-fresh); font-weight: 800; }
+
+      @media (max-width: 600px) {
+        nav { padding: 14px 16px; }
+        .stats-grid,
+        .charts-grid { grid-template-columns: 1fr; }
+        .filters { flex-direction: column; }
+        .filters input,
+        .filters select,
+        .filters button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>JavaScript is required to view the dashboard.</noscript>
+    <nav>
+      <div class="logo">FruitScan</div>
+      <a class="button" href="index.html">New Scan</a>
+    </nav>
+
+    <main>
+      <section class="stats-grid" aria-label="Summary statistics">
+        <article class="card stat-card"><span id="stat-total" class="stat-number">0</span><span class="stat-label">Total scans</span></article>
+        <article class="card stat-card fresh"><span id="stat-fresh" class="stat-number">—</span><span class="stat-label">Fresh %</span></article>
+        <article class="card stat-card early"><span id="stat-early" class="stat-number">—</span><span class="stat-label">Early rot %</span></article>
+        <article class="card stat-card rotten"><span id="stat-rotten" class="stat-number">—</span><span class="stat-label">Rotten %</span></article>
+      </section>
+
+      <section class="charts-grid" aria-label="Scan trends">
+        <article class="card">
+          <h2>Status breakdown</h2>
+          <div class="donut-wrap">
+            <div id="status-donut" class="donut"><div class="donut-center"><span id="donut-total">0</span><br />scans</div></div>
+            <div class="legend">
+              <span class="fresh">Fresh <strong id="legend-fresh">0%</strong></span>
+              <span class="early">Early rot <strong id="legend-early">0%</strong></span>
+              <span class="rotten">Rotten <strong id="legend-rotten">0%</strong></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Top fruits</h2>
+          <div id="fruits-chart"></div>
+        </article>
+      </section>
+
+      <section class="card">
+        <h1>Scan history</h1>
+        <div class="filters">
+          <input id="search-input" type="search" placeholder="Search fruit" aria-label="Search fruit" />
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="all">All</option>
+            <option value="fresh">Fresh</option>
+            <option value="early_rot">Early rot</option>
+            <option value="rotten">Rotten</option>
+          </select>
+          <select id="sort-filter" aria-label="Sort scans">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="confidence">Confidence high-low</option>
+          </select>
+          <button id="clear-history" class="danger" type="button">Clear history</button>
+        </div>
+        <div id="empty-state" class="empty-state" hidden>No scans yet. <a href="index.html">Scan your first fruit →</a></div>
+        <div class="table-wrap">
+          <table id="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Fruit</th>
+                <th>Status</th>
+                <th>Confidence</th>
+                <th>Days left (fridge)</th>
+                <th>Scanned at</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const STATUS_CONFIG = {
+        fresh: { label: "Fresh", color: "var(--color-fresh)" },
+        early_rot: { label: "Early rot", color: "var(--color-early)" },
+        rotten: { label: "Rotten", color: "var(--color-rotten)" },
+      };
+      let allScans = [];
+
+      function loadDashboard() {
+        allScans = readHistory();
+        renderStats(allScans);
+        renderDonutChart(allScans);
+        renderFruitsChart(allScans);
+        applyFilters();
+      }
+
+      function readHistory() {
+        try {
+          return JSON.parse(localStorage.getItem("scan_history") || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function renderStats(scans) {
+        const total = scans.length;
+        const fresh = scans.filter((scan) => scan.status === "fresh").length;
+        const early = scans.filter((scan) => scan.status === "early_rot").length;
+        const rotten = scans.filter((scan) => scan.status === "rotten").length;
+        document.getElementById("stat-total").textContent = total;
+        document.getElementById("stat-fresh").textContent = total ? `${(fresh / total * 100).toFixed(1)}%` : "—";
+        document.getElementById("stat-early").textContent = total ? `${(early / total * 100).toFixed(1)}%` : "—";
+        document.getElementById("stat-rotten").textContent = total ? `${(rotten / total * 100).toFixed(1)}%` : "—";
+      }
+
+      function renderDonutChart(scans) {
+        const total = scans.length || 0;
+        const freshPct = total ? scans.filter((scan) => scan.status === "fresh").length / total * 100 : 0;
+        const earlyPct = total ? scans.filter((scan) => scan.status === "early_rot").length / total * 100 : 0;
+        const rottenPct = total ? 100 - freshPct - earlyPct : 0;
+        const splitOne = freshPct;
+        const splitTwo = freshPct + earlyPct;
+        document.getElementById("status-donut").style.background =
+          `conic-gradient(var(--color-fresh) 0% ${splitOne}%, var(--color-early) ${splitOne}% ${splitTwo}%, var(--color-rotten) ${splitTwo}% 100%)`;
+        document.getElementById("donut-total").textContent = total;
+        document.getElementById("legend-fresh").textContent = `${freshPct.toFixed(1)}%`;
+        document.getElementById("legend-early").textContent = `${earlyPct.toFixed(1)}%`;
+        document.getElementById("legend-rotten").textContent = `${rottenPct.toFixed(1)}%`;
+      }
+
+      function renderFruitsChart(scans) {
+        const chart = document.getElementById("fruits-chart");
+        const counts = scans.reduce((acc, scan) => {
+          const fruit = scan.fruit || "unknown";
+          acc[fruit] = (acc[fruit] || 0) + 1;
+          return acc;
+        }, {});
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const max = Math.max(...top.map(([, count]) => count), 1);
+        chart.innerHTML = top.length ? "" : '<div class="empty-state">No fruit data yet.</div>';
+        top.forEach(([fruit, count]) => {
+          const row = document.createElement("div");
+          row.className = "fruit-row";
+          row.innerHTML = `<strong>${fruit}</strong><div class="bar-track"><div class="bar-fill" style="width:${count / max * 100}%"></div></div><span>${count}</span>`;
+          chart.appendChild(row);
+        });
+      }
+
+      function renderHistoryTable(scans) {
+        const tbody = document.getElementById("history-tbody");
+        const table = document.getElementById("history-table");
+        const empty = document.getElementById("empty-state");
+        tbody.innerHTML = "";
+        empty.hidden = scans.length !== 0;
+        table.hidden = scans.length === 0;
+        scans.forEach((scan, index) => {
+          const row = document.createElement("tr");
+          const confidence = Number(scan.confidence || 0);
+          const scannedAt = scan.scanned_at ? new Date(scan.scanned_at) : null;
+          row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${scan.fruit || "Unknown"}</td>
+            <td><span class="badge badge-${scan.status}">${STATUS_CONFIG[scan.status]?.label || scan.status}</span></td>
+            <td><div class="conf-track"><div class="conf-bar" style="width:${confidence * 100}%;background:${confidenceColor(confidence)}"></div></div></td>
+            <td>${scan.days_left?.fridge ?? 0}</td>
+            <td>${scannedAt ? `${scannedAt.toLocaleDateString()} ${scannedAt.toLocaleTimeString()}` : ""}</td>
+            <td><button type="button" data-scan-id="${scan.scan_id}">Delete</button></td>
+          `;
+          row.querySelector("button").addEventListener("click", () => deleteScan(scan.scan_id));
+          tbody.appendChild(row);
+        });
+      }
+
+      function applyFilters() {
+        const search = document.getElementById("search-input").value.toLowerCase().trim();
+        const status = document.getElementById("status-filter").value;
+        const sort = document.getElementById("sort-filter").value;
+        let scans = allScans.filter((scan) => {
+          const matchesFruit = String(scan.fruit || "").toLowerCase().includes(search);
+          const matchesStatus = status === "all" || scan.status === status;
+          return matchesFruit && matchesStatus;
+        });
+        scans.sort((a, b) => {
+          if (sort === "oldest") return new Date(a.scanned_at) - new Date(b.scanned_at);
+          if (sort === "confidence") return Number(b.confidence || 0) - Number(a.confidence || 0);
+          return new Date(b.scanned_at) - new Date(a.scanned_at);
+        });
+        renderHistoryTable(scans);
+      }
+
+      function confidenceColor(confidence) {
+        if (confidence >= 0.8) return "var(--color-fresh)";
+        if (confidence >= 0.6) return "var(--color-early)";
+        return "var(--color-rotten)";
+      }
+
+      function deleteScan(scanId) {
+        const next = readHistory().filter((scan) => scan.scan_id !== scanId);
+        localStorage.setItem("scan_history", JSON.stringify(next));
+        loadDashboard();
+      }
+
+      function clearHistory() {
+        if (confirm("Clear all scan history?")) {
+          localStorage.removeItem("scan_history");
+          loadDashboard();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("search-input").addEventListener("input", applyFilters);
+        document.getElementById("status-filter").addEventListener("change", applyFilters);
+        document.getElementById("sort-filter").addEventListener("change", applyFilters);
+        document.getElementById("clear-history").addEventListener("click", clearHistory);
+        loadDashboard();
+      });
+    </script>
+  </body>
+</html>
